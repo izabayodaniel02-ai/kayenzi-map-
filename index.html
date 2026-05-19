@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html>
+<head>
+
+<title>Kayenzi Parcel Map</title>
+
+<link rel="stylesheet"
+href="https://unpkg.com/leaflet/dist/leaflet.css"/>
+
+<style>
+#map {
+height: 100vh;
+width: 100%;
+}
+</style>
+
+</head>
+
+<body>
+
+<div id="map"></div>
+
+<script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+
+<script>
+
+// 1. Create map (Kayenzi area - Kamonyi)
+var map = L.map('map').setView([-1.95, 29.95], 15);
+
+// 2. Basemap
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+attribution: 'OpenStreetMap'
+}).addTo(map);
+
+// 3. Color function based on land use
+function getColor(landuse) {
+return landuse == "Residential" ? "brown" :
+       landuse == "Agricultural" ? "green" :
+       landuse == "Commercial" ? "red" :
+       "gray";
+}
+
+// 4. Style parcels
+function style(feature) {
+return {
+fillColor: getColor(feature.properties.Land_Use),
+weight: 1,
+color: "white",
+fillOpacity: 0.7
+};
+}
+
+// 5. Popup info
+function onEachFeature(feature, layer) {
+layer.bindPopup(
+"<b>UPI:</b> " + feature.properties.UPI +
+"<br><b>Area:</b> " + feature.properties.Area + " m²"
+);
+}
+
+// 6. Load GeoJSON
+fetch('kayenzi_parcels.geojson')
+.then(res => res.json())
+.then(data => {
+
+L.geoJSON(data, {
+style: style,
+onEachFeature: onEachFeature
+}).addTo(map);
+
+});
+
+</script>
+
+</body>
+</html>
